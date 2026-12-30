@@ -38,3 +38,9 @@ The AI step reads `LOVABLE_API_KEY` from the environment. Without it the app fal
 ## License
 
 MIT - see [LICENSE](LICENSE).
+
+## Test the offline fallback
+
+With Node.js 24, run `node --test tests/templates.test.mjs`. This covers all four model formats with automatic and fixed styles. It needs no API key or live AI request. When a style is fixed, Regenerate cycles through six composition directions.
+
+For a UI check, start the dev server without a gateway key, enter **monsoon chai**, select **Cinematic** and regenerate. Check four distinct prompts, the changed framing and both copy actions.

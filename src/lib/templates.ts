@@ -65,14 +65,24 @@ function buildPrompt(idea: string, style: StyleName | null, model: ModelId, angl
   const angle = ANGLES[angleIndex % ANGLES.length]!;
   const styleKeys = Object.keys(STYLE_MODIFIERS) as StyleName[];
   const mod = STYLE_MODIFIERS[style ?? styleKeys[(angleIndex + variation) % styleKeys.length]!];
+  // Keep the chosen style while varying the scene on successive regenerations.
+  const directions = [
+    "",
+    "Use a strong diagonal composition and a layered foreground",
+    "Frame the subject through an unexpected opening with negative space",
+    "Capture movement with a sharp subject and subtle motion in the background",
+    "Use a reflection to show a second perspective on the scene",
+    "Build depth with a bold silhouette in the foreground",
+  ];
+  const direction = directions[variation % directions.length]!;
   const ideaText = angle.label(idea);
 
-  const base = `${angle.shot.charAt(0).toUpperCase() + angle.shot.slice(1)} of ${idea}. ${mod.look}. Lighting: ${mod.lighting}. Camera: ${angle.camera}. Mood: ${mod.mood}.`;
+  const base = `${angle.shot.charAt(0).toUpperCase() + angle.shot.slice(1)} of ${idea}. ${mod.look}. Lighting: ${mod.lighting}. Camera: ${angle.camera}. Mood: ${mod.mood}.${direction ? " " + direction + "." : ""}`;
 
   let prompt: string;
   switch (model) {
     case "midjourney":
-      prompt = `${angle.shot} of ${idea}, ${mod.look}, ${mod.lighting}, ${angle.camera}, ${mod.mood} mood --ar 16:9 --style raw --v 6`;
+      prompt = `${angle.shot} of ${idea}, ${mod.look}, ${mod.lighting}, ${angle.camera}, ${mod.mood} mood${direction ? ", " + direction : ""} --ar 16:9 --style raw --v 6`;
       break;
     case "gpt-image":
       prompt = `Create an image: ${base} Render any visible text cleanly and accurately.`;
